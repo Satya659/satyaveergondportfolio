@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Finance & Accounting Toolkit – Satyaveer Gond</title>
+<meta name="description" content="Free browser-based finance and accounting calculators: GST, TDS, EMI, SIP, break-even, depreciation, financial ratios and more.">
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#08080b;--fg:#f2f0ee;--mut:#9a9aa3;--line:#27272f;--card:#121217;--camel:#d9a96a;--acc:#ff6a3d;color-scheme:dark;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);box-sizing:border-box}
+@media (prefers-color-scheme:light){:root{--bg:#f2efea;--fg:#121216;--mut:#5d5d66;--line:#d8d3cb;--card:#fff;color-scheme:light}}
+*{box-sizing:border-box;margin:0}
+body{background:radial-gradient(900px 500px at 80% -10%,color-mix(in srgb,var(--acc) 18%,transparent),transparent),var(--bg);color:var(--fg);font:400 16px/1.6 Inter,system-ui,sans-serif;min-height:100vh}
+a{color:inherit}
+.w{max-width:1040px;margin:0 auto;padding:0 22px 70px}
+nav{display:flex;justify-content:space-between;align-items:center;padding:20px 0}
+nav b{font:400 1.3rem Anton,Impact,sans-serif;letter-spacing:.02em}
+.pill{display:inline-block;padding:10px 20px;border-radius:999px;border:1px solid var(--fg);text-decoration:none;font-size:.9rem;font-weight:500}
+h1{font:400 clamp(2.6rem,8vw,5.4rem)/.98 Anton,Impact,sans-serif;text-transform:uppercase;margin:28px 0 14px}
+h1 span{color:var(--camel)}
+.lead{color:var(--mut);max-width:60ch;margin-bottom:26px}
+.bar{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:16px}
+input,select{font:500 1rem Inter,sans-serif;color:var(--fg);background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:12px;width:100%}
+input:focus-visible,select:focus-visible,button:focus-visible{outline:2px solid var(--camel);outline-offset:2px}
+#q{max-width:340px}
+.chip,.tl{font:500 .88rem Inter,sans-serif;color:var(--fg);background:var(--card);border:1px solid var(--line);border-radius:999px;padding:9px 16px;cursor:pointer}
+.chip.on,.tl.on{background:linear-gradient(135deg,#ffb06b,var(--acc));color:#170c06;border-color:transparent}
+#tl{display:flex;gap:8px;flex-wrap:wrap;margin:6px 0 26px}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:28px;padding:28px;display:grid;grid-template-columns:1fr 1fr;gap:28px}
+.panel h2{font:400 2rem Anton,sans-serif;text-transform:uppercase;grid-column:1/-1}
+.panel p.d{color:var(--mut);grid-column:1/-1;margin-top:-18px}
+.fs{display:grid;grid-template-columns:1fr 1fr;gap:14px;align-content:start}
+.fs label{display:flex;flex-direction:column;gap:6px;font-size:.74rem;letter-spacing:.08em;color:var(--mut);text-transform:uppercase}
+.out div{display:flex;justify-content:space-between;gap:12px;padding:11px 0;border-bottom:1px solid var(--line);color:var(--mut)}
+.out b{color:var(--fg);font:400 1.25rem Anton,sans-serif;text-align:right}
+.out .hl{border:0;padding-top:16px}.out .hl b{font-size:2.1rem;color:var(--camel)}
+.cp{margin-top:14px;font:500 .85rem Inter;background:none;color:var(--fg);border:1px solid var(--line);border-radius:999px;padding:8px 16px;cursor:pointer}
+.note{color:var(--mut);font-size:.82rem;margin-top:22px}
+.feat{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:center;text-decoration:none;margin-bottom:18px;padding:16px 22px;border:1px solid var(--camel);border-radius:18px;background:color-mix(in srgb,var(--camel) 10%,var(--card))}.feat span{font:400 1.25rem Anton,sans-serif;letter-spacing:.03em}.feat em{font-style:normal;color:var(--mut);font-size:.9rem}.feat:hover{border-color:var(--acc)}
+.empty{color:var(--mut);padding:20px 0}
+@media(max-width:760px){.panel{grid-template-columns:1fr;padding:20px}.fs{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div class="w">
+<nav><b>Satyaveer.</b><a class="pill" href="index.html">← Back to portfolio</a></nav>
+<h1>Finance &amp; accounting <span>toolkit</span></h1>
+<p class="lead">16 free calculators for tax, business, loans, investing and accounting, plus a GST invoice generator. Everything runs in your browser, so nothing you type is sent anywhere.</p>
+<a class="feat" href="invoice.html"><span>🧾 NEW · GST Invoice Generator</span><em>Create an invoice with CGST/SGST/IGST and save it as a PDF →</em></a>
+<div class="bar"><input id="q" type="search" placeholder="Search tools (GST, EMI, ratio...)" aria-label="Search tools"><div id="cats" class="bar" style="margin:0"></div></div>
+<div id="tl" role="tablist" aria-label="Tools"></div>
+<section class="panel" id="panel" aria-live="polite"></section>
+<p class="note">For learning and quick estimates only. Tax rates, TDS sections and thresholds change, so confirm current rules and consult a qualified professional before filing or making decisions. More free utilities for PDFs, images and data: <a href="https://jellykit.site/" rel="noopener" target="_blank">Jellykit by Abhinav Jha</a>.</p>
+</div>
+<script>
+var N=function(x){return +x||0},M=function(x){return isFinite(x)?'₹ '+x.toLocaleString('en-IN',{minimumFractionDigits:2,maximumFractionDigits:2}):'n/a'},P=function(x){return isFinite(x)?x.toFixed(2)+'%':'n/a'},X=function(x){return isFinite(x)?x.toFixed(2):'n/a'},D=function(x){return isFinite(x)?x.toFixed(1)+' days':'n/a'};
+var rt=[0,5,18,40].map(function(x){return [x,x+'%']});
+var T=[
+{id:'gst',n:'GST calculator',c:'Tax',d:'Add or remove GST and see the CGST/SGST or IGST split.',f:[['a','Amount (₹)',100000],['r','GST rate',18,rt],['m','Amount is','ex',[['ex','Excluding GST'],['in','Including GST']]],['s','Supply','intra',[['intra','Within state'],['inter','Interstate']]]],r:function(v){var r=N(v.r),a=N(v.a),b=v.m==='ex'?a:a/(1+r/100),g=b*r/100,o=[['Taxable value',M(b)]];if(v.s==='intra'){o.push(['CGST ('+r/2+'%)',M(g/2)],['SGST ('+r/2+'%)',M(g/2)])}else o.push(['IGST ('+r+'%)',M(g)]);o.push(['Invoice total',M(b+g),1]);return o}},
+{id:'tds',n:'TDS calculator',c:'Tax',d:'TDS on the taxable value and the net amount payable.',f:[['a','Payment amount (₹)',100000],['g','GST included in amount (%)',0],['t','TDS rate (%)',2]],r:function(v){var a=N(v.a),b=a/(1+N(v.g)/100),t=b*N(v.t)/100;return [['Value for TDS',M(b)],['TDS deducted',M(t)],['Net payable',M(a-t),1]]}},
+{id:'invoice',n:'Invoice calculator',c:'Tax',d:'Quantity, rate, discount and GST in one invoice total.',f:[['q','Quantity',10],['p','Rate per unit (₹)',2500],['d','Discount (%)',5],['g','GST rate',18,rt]],r:function(v){var gr=N(v.q)*N(v.p),di=gr*N(v.d)/100,tx=gr-di,g=tx*N(v.g)/100;return [['Gross amount',M(gr)],['Discount',M(di)],['Taxable value',M(tx)],['GST',M(g)],['Invoice total',M(tx+g),1]]}},
+{id:'margin',n:'Profit margin',c:'Business',d:'Margin and markup from cost and selling price.',f:[['c','Cost price (₹)',650],['p','Selling price (₹)',1000]],r:function(v){var c=N(v.c),p=N(v.p),pr=p-c;return [['Profit',M(pr)],['Markup on cost',P(pr/c*100)],['Profit margin',P(pr/p*100),1]]}},
+{id:'breakeven',n:'Break-even',c:'Business',d:'Units and revenue needed to cover all costs.',f:[['f','Fixed costs (₹)',300000],['p','Price per unit (₹)',500],['v','Variable cost per unit (₹)',320]],r:function(v){var cm=N(v.p)-N(v.v),u=N(v.f)/cm;return [['Contribution per unit',M(cm)],['Contribution margin',P(cm/N(v.p)*100)],['Break-even revenue',M(u*N(v.p))],['Break-even units',isFinite(u)&&u>0?Math.ceil(u).toLocaleString('en-IN'):'n/a',1]]}},
+{id:'variance',n:'Budget variance',c:'Business',d:'Compare actual with budget and see if it is favourable.',f:[['b','Budget (₹)',250000],['a','Actual (₹)',275000],['t','Line item','e',[['e','Expense'],['r','Revenue']]]],r:function(v){var b=N(v.b),a=N(v.a),d=a-b,fav=v.t==='r'?d>=0:d<=0;return [['Variance',M(d)],['Variance %',P(d/b*100)],['Result',d===0?'On budget':fav?'Favourable':'Unfavourable',1]]}},
+{id:'pct',n:'Percentage change',c:'Business',d:'Growth or decline between two values.',f:[['o','Old value',48],['n','New value',71]],r:function(v){var o=N(v.o),n=N(v.n);return [['Difference',X(n-o)],['Change',P((n-o)/o*100),1]]}},
+{id:'emi',n:'EMI calculator',c:'Loans & investing',d:'Monthly instalment, total interest and total payment.',f:[['p','Loan amount (₹)',1000000],['r','Interest rate (% p.a.)',9],['n','Tenure (months)',120]],r:function(v){var p=N(v.p),i=N(v.r)/1200,n=N(v.n),e=i?p*i*Math.pow(1+i,n)/(Math.pow(1+i,n)-1):p/n;return [['Monthly EMI',M(e),1],['Total interest',M(e*n-p)],['Total payment',M(e*n)]]}},
+{id:'sip',n:'SIP calculator',c:'Loans & investing',d:'Future value of a monthly investment at an assumed return.',f:[['m','Monthly investment (₹)',10000],['r','Expected return (% p.a.)',12],['y','Years',10]],r:function(v){var m=N(v.m),i=N(v.r)/1200,n=N(v.y)*12,fv=i?m*((Math.pow(1+i,n)-1)/i)*(1+i):m*n;return [['Amount invested',M(m*n)],['Estimated returns',M(fv-m*n)],['Maturity value',M(fv),1]]}},
+{id:'compound',n:'Compound interest',c:'Loans & investing',d:'Growth of a lump sum with compounding.',f:[['p','Principal (₹)',100000],['r','Rate (% p.a.)',8],['y','Years',5],['k','Compounded','12',[['1','Yearly'],['2','Half-yearly'],['4','Quarterly'],['12','Monthly']]]],r:function(v){var p=N(v.p),k=N(v.k),a=p*Math.pow(1+N(v.r)/100/k,k*N(v.y));return [['Interest earned',M(a-p)],['Maturity amount',M(a),1]]}},
+{id:'simple',n:'Simple interest',c:'Loans & investing',d:'Interest on principal without compounding.',f:[['p','Principal (₹)',100000],['r','Rate (% p.a.)',8],['y','Years',5]],r:function(v){var i=N(v.p)*N(v.r)*N(v.y)/100;return [['Interest',M(i)],['Total amount',M(N(v.p)+i),1]]}},
+{id:'cagr',n:'CAGR',c:'Loans & investing',d:'Compound annual growth rate between two values.',f:[['b','Beginning value (₹)',100000],['e','Ending value (₹)',250000],['y','Years',5]],r:function(v){return [['Total growth',P((N(v.e)/N(v.b)-1)*100)],['CAGR',P((Math.pow(N(v.e)/N(v.b),1/N(v.y))-1)*100),1]]}},
+{id:'roi',n:'ROI',c:'Loans & investing',d:'Return on investment as profit and percentage.',f:[['i','Amount invested (₹)',200000],['r','Amount returned (₹)',275000]],r:function(v){var i=N(v.i),g=N(v.r)-i;return [['Net gain',M(g)],['ROI',P(g/i*100),1]]}},
+{id:'depreciation',n:'Depreciation',c:'Accounting',d:'Straight-line or written-down value depreciation.',f:[['c','Asset cost (₹)',500000],['s','Salvage value (₹)',50000],['l','Useful life (years)',5],['m','Method','slm',[['slm','Straight line'],['wdv','Written down value']]],['r','WDV rate (%)',20],['y','Year number',2]],r:function(v){var c=N(v.c),s=N(v.s),l=N(v.l),y=N(v.y),d,b;if(v.m==='slm'){d=y>l?0:(c-s)/l;b=c-(c-s)/l*Math.min(y,l)}else{var r=N(v.r)/100;d=c*Math.pow(1-r,y-1)*r;b=c*Math.pow(1-r,y)}return [['Depreciation in year '+y,M(d)],['Book value at year end',M(b),1]]}},
+{id:'ratios',n:'Financial ratios',c:'Accounting',d:'Liquidity and leverage ratios from balance sheet figures.',f:[['a','Current assets (₹)',800000],['l','Current liabilities (₹)',500000],['i','Inventory (₹)',200000],['d','Total debt (₹)',600000],['e','Shareholders equity (₹)',900000]],r:function(v){var a=N(v.a),l=N(v.l);return [['Current ratio',X(a/l)],['Quick ratio',X((a-N(v.i))/l)],['Debt to equity',X(N(v.d)/N(v.e)),1]]}},
+{id:'workingcapital',n:'Cash conversion cycle',c:'Accounting',d:'DSO, DIO, DPO and the cash conversion cycle.',f:[['r','Receivables (₹)',400000],['s','Credit sales (₹)',3000000],['i','Inventory (₹)',300000],['g','Cost of goods sold (₹)',2200000],['p','Payables (₹)',250000],['dy','Days in period',365]],r:function(v){var dy=N(v.dy),dso=N(v.r)/N(v.s)*dy,dio=N(v.i)/N(v.g)*dy,dpo=N(v.p)/N(v.g)*dy;return [['Receivable days (DSO)',D(dso)],['Inventory days (DIO)',D(dio)],['Payable days (DPO)',D(dpo)],['Cash conversion cycle',D(dso+dio-dpo),1]]}}
+];
+var cat='All',cur=T[0].id,$=function(i){return document.getElementById(i)};
+var cats=['All'].concat(T.map(function(t){return t.c}).filter(function(c,i,a){return a.indexOf(c)===i}));
+function chips(){$('cats').innerHTML=cats.map(function(c){return '<button class="chip'+(c===cat?' on':'')+'" data-c="'+c+'">'+c+'</button>'}).join('')}
+function list(){var q=$('q').value.toLowerCase(),a=T.filter(function(t){return (cat==='All'||t.c===cat)&&(t.n+t.d).toLowerCase().indexOf(q)>-1});
+ $('tl').innerHTML=a.length?a.map(function(t){return '<button class="tl'+(t.id===cur?' on':'')+'" data-t="'+t.id+'" role="tab" aria-selected="'+(t.id===cur)+'">'+t.n+'</button>'}).join(''):'<p class="empty">No tool matches your search.</p>'}
+function panel(){var t=T.filter(function(x){return x.id===cur})[0],h='<h2>'+t.n+'</h2><p class="d">'+t.d+'</p><div class="fs">';
+ t.f.forEach(function(f){var o=f[3];h+='<label>'+f[1]+(o?'<select data-k="'+f[0]+'">'+o.map(function(x){return '<option value="'+x[0]+'"'+(String(x[0])===String(f[2])?' selected':'')+'>'+x[1]+'</option>'}).join('')+'</select>':'<input data-k="'+f[0]+'" type="number" inputmode="decimal" step="any" value="'+f[2]+'">')+'</label>'});
+ $('panel').innerHTML=h+'</div><div><div class="out" id="out"></div><button class="cp" id="cp" type="button">Copy result</button></div>';calc()}
+function calc(){var t=T.filter(function(x){return x.id===cur})[0],v={};document.querySelectorAll('#panel [data-k]').forEach(function(e){v[e.dataset.k]=e.value});
+ $('out').innerHTML=t.r(v).map(function(r){return '<div'+(r[2]?' class="hl"':'')+'>'+r[0]+'<b>'+r[1]+'</b></div>'}).join('')}
+function pick(id){cur=id;try{history.replaceState(null,'','#'+id)}catch(e){}list();panel()}
+document.addEventListener('click',function(e){var c=e.target.closest('[data-c]'),t=e.target.closest('[data-t]');
+ if(c){cat=c.dataset.c;chips();list()}if(t)pick(t.dataset.t);
+ if(e.target.id==='cp'){var tx=T.filter(function(x){return x.id===cur})[0].n+'\n'+Array.prototype.map.call(document.querySelectorAll('#out div'),function(d){return d.textContent.replace(/\s+/,' ')}).join('\n');
+  (navigator.clipboard?navigator.clipboard.writeText(tx):Promise.reject()).then(function(){e.target.textContent='Copied ✓'},function(){e.target.textContent='Copy not available'});setTimeout(function(){e.target.textContent='Copy result'},1600)}});
+document.addEventListener('input',function(e){if(e.target.id==='q')list();else if(e.target.dataset&&e.target.dataset.k)calc()});
+var hs=location.hash.slice(1);if(T.some(function(t){return t.id===hs}))cur=hs;chips();list();panel();
+</script>
+</body>
+</html>
